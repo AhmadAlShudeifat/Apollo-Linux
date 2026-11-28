@@ -4,7 +4,10 @@
 #include <format>
 #include <signal.h>
  */
+
+#include <csignal>
 #define WIN32_LEAN_AND_MEAN
+#include <cstdint>
 #include <dbus/dbus.h>
 #include <string>
 #include <sys/wait.h>
@@ -18,14 +21,15 @@
   #define PROC_THREAD_ATTRIBUTE_JOB_LIST ProcThreadAttributeValue(13, FALSE, TRUE, FALSE)
 #endif
 
-SERVICE_STATUS_HANDLE service_status_handle;
-SERVICE_STATUS service_status;
-HANDLE stop_event;
-HANDLE session_change_event;
-
 #define SERVICE_NAME "ApolloService"
 
-DWORD WINAPI HandlerEx(DWORD dwControl, DWORD dwEventType, LPVOID lpEventData, LPVOID lpContext) {
+volatile std::sig_atomic_t stop_requested = 0;
+
+void handlesignal(int) {
+  stop_requested = 1;
+}
+
+uint32_t WINAPI HandlerEx(DWORD dwControl, DWORD dwEventType, LPVOID lpEventData, LPVOID lpContext) {
   switch (dwControl) {
     case SERVICE_CONTROL_INTERROGATE:
       return NO_ERROR;

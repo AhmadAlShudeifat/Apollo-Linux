@@ -288,8 +288,8 @@ function add_fedora_deps() {
     "cmake"
     "desktop-file-utils"
     "doxygen"
-    "gcc${gcc_version}"
-    "gcc${gcc_version}-c++"
+    "${gcc_package}"
+    "${gcc_cxx_package}"
     "git"
     "graphviz"
     "libappindicator-gtk3-devel"
@@ -714,17 +714,21 @@ elif grep -q "PLATFORM_ID=\"platform:f41\"" /etc/os-release; then
   package_install_command="${sudo_cmd} dnf install -y"
   cuda_version="12.9.1"
   cuda_build="575.57.08"
-  gcc_version="13"
+  gcc_package="gcc13"
+  gcc_cxx_package="gcc13-c++"
   nvm_node=0
   dev_tools_group="development-tools"
-elif grep -q "PLATFORM_ID=\"platform:f42\"" /etc/os-release; then
+elif grep -q '^ID=fedora$' /etc/os-release; then
   distro="fedora"
-  version="42"
+  version="$(. /etc/os-release && printf '%s' "$VERSION_ID")"
   package_update_command="${sudo_cmd} dnf update -y"
   package_install_command="${sudo_cmd} dnf install -y"
   cuda_version="12.9.1"
   cuda_build="575.57.08"
-  gcc_version="14"
+  # Fedora updates its default compiler with each release.  Use the unversioned
+  # packages so the script remains compatible with supported newer releases.
+  gcc_package="gcc"
+  gcc_cxx_package="gcc-c++"
   nvm_node=0
   dev_tools_group="development-tools"
 elif grep -q "Ubuntu 22.04" /etc/os-release; then
